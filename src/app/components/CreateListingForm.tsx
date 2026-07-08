@@ -1,0 +1,66 @@
+import { useState } from "react";
+
+export default function CreateListingForm() {
+  const [address, setAddress] = useState("");
+  const [price, setPrice] = useState("");
+  const [beds, setBeds] = useState("");
+  const [available, setAvailable] = useState("");
+
+  return (
+    <div className="mt-4 pt-4 border-t border-stone-100 space-y-3">
+      <div>
+        <label className="text-xs font-semibold text-stone-500 block mb-1">
+          Property address
+        </label>
+        <input
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          placeholder="123 Main St, Berkeley, CA"
+          className="w-full text-sm bg-stone-100 rounded-xl px-3.5 py-2.5 outline-none"
+        />
+      </div>
+
+      <div>
+        <label className="text-xs font-semibold text-stone-500 block mb-1">
+          Monthly rent
+        </label>
+        <input
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          placeholder="$1800"
+          className="w-full text-sm bg-stone-100 rounded-xl px-3.5 py-2.5 outline-none"
+        />
+      </div>
+
+      <div>
+        <label className="text-xs font-semibold text-stone-500 block mb-1">
+          Bedrooms
+        </label>
+        <input
+          value={beds}
+          onChange={(e) => setBeds(e.target.value)}
+          placeholder="2"
+          className="w-full text-sm bg-stone-100 rounded-xl px-3.5 py-2.5 outline-none"
+        />
+      </div>
+
+      <div>
+        <label className="text-xs font-semibold text-stone-500 block mb-1">
+          Available From
+        </label>
+        <input
+          value={available}
+          onChange={(e) => setAvailable(e.target.value)}
+          placeholder="Aug 1, 2026"
+          className="w-full text-sm bg-stone-100 rounded-xl px-3.5 py-2.5 outline-none"
+        />
+      </div>
+
+      <button
+        className="w-full py-2.5 bg-[#E55A1C] text-white rounded-xl"
+      >
+        Publish Listing
+      </button>
+    </div>
+  );
+}

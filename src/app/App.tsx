@@ -1,3 +1,5 @@
+import CreateListingForm from "./components/CreateListingForm";
+import { useHouses } from "../hooks/useHouses";
 import { useState } from "react";
 import {
   MapPin, Search, Star, Heart, Bot, Send, Home,
@@ -762,22 +764,7 @@ function ProfileView({ answers, done, onSurvey, favs, houses }: { answers: Recor
             </button>
           </div>
           <p className="text-xs text-stone-400">Have a room or unit to sublease? Reach thousands of students and young professionals.</p>
-          {showForm && (
-            <div className="mt-4 pt-4 border-t border-stone-100 space-y-3">
-              {[
-                { label: "Property address", ph: "123 Main St, Berkeley, CA" },
-                { label: "Monthly rent", ph: "$1,800" },
-                { label: "Number of bedrooms", ph: "2" },
-                { label: "Available from", ph: "Aug 1, 2026" },
-              ].map(f => (
-                <div key={f.label}>
-                  <label className="text-xs font-semibold text-stone-500 block mb-1">{f.label}</label>
-                  <input placeholder={f.ph} className="w-full text-sm bg-stone-100 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-orange-300 transition-shadow" />
-                </div>
-              ))}
-              <button className="w-full py-2.5 bg-[#E55A1C] text-white text-sm font-medium rounded-xl hover:bg-orange-700 transition-colors">Publish Listing</button>
-            </div>
-          )}
+          {showForm && <CreateListingForm />}
         </div>
       </div>
     </div>
@@ -797,6 +784,13 @@ export default function App() {
   const [aiMsgs, setAiMsgs] = useState(INIT_AI);
   const [surveyAns, setSurveyAns] = useState<Record<string, string>>({});
   const [surveyDone, setSurveyDone] = useState(false);
+
+  const {
+    houses,
+    loading,
+    error,
+    addHouse,
+  } = useHouses();
 
   const filtered = HOUSES.filter(h =>
     h.title.toLowerCase().includes(query.toLowerCase()) ||
