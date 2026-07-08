@@ -7,9 +7,6 @@ import {
   Building2, Shield, X,
 } from "lucide-react";
 
-import * as dotenv from 'dotenv';
-dotenv.config();
-
 // ─── Types ────────────────────────────────────────────────────────────────────
 type View = "home" | "inbox" | "profile" | "survey";
 type RightTab = "chat" | "detail" | "people";
@@ -210,8 +207,14 @@ function Stars({ n, sm }: { n: number; sm?: boolean }) {
   );
 }
 
-var mapsAPILink
-const key = process.env.MAPS_API;
+//https://developers.google.com/maps/documentation/maps-static/start
+var mapsLink =`https://maps.googleapis.com/maps/api/staticmap?center=Berkeley,CA&zoom=14&size=1800x1800`;
+var windowrect = '&size=';
+const key = '&key=' + import.meta.env.VITE_MAPS_API;
+var fullLink = mapsLink + key;
+
+console.log("maps link: " + fullLink);
+console.log("maps key: " + import.meta.env.VITE_MAPS_API);
 
 //TODO: add google maps integration here add housing datapoints with those pindrops
 //trash roadgrid parks and building blocks
@@ -222,7 +225,7 @@ function MapArea({ houses, selId, onSel }: { houses: House[]; selId: number | nu
     <div className="relative flex-1 min-w-0 overflow-hidden" style={{ background: "#D9D3C5" }}>
       {/* google maps integration here */}
       
-      <img alt="shit didnt load" src={`https://maps.googleapis.com/maps/api/staticmap?center=Berkeley,CA&zoom=14&size=600x600&key=${process.env.MAPS_API}`}></img>
+        <img alt="shit didnt load" src={fullLink}></img>
       
       {/* Label */}
       <div className="absolute bottom-4 left-4 bg-white/80 backdrop-blur-sm rounded-lg px-3 py-1.5 text-xs text-stone-500 font-medium shadow-sm">
