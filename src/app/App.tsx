@@ -208,10 +208,10 @@ function Stars({ n, sm }: { n: number; sm?: boolean }) {
 }
 
 //https://developers.google.com/maps/documentation/maps-static/start
-var mapsLink =`https://maps.googleapis.com/maps/api/staticmap?center=Berkeley,CA&zoom=14&size=1800x1800`;
-var windowrect = '&size=';
+var mapsLink =`https://maps.googleapis.com/maps/api/staticmap?center=Berkeley,CA&zoom=13`;
+var windowrect = '&size=1280x720&maptype=roadmap&format=png&visual_refresh=true';
 const key = '&key=' + import.meta.env.VITE_MAPS_API;
-var fullLink = mapsLink + key;
+var fullLink = mapsLink + windowrect + key;
 
 console.log("maps link: " + fullLink);
 console.log("maps key: " + import.meta.env.VITE_MAPS_API);
@@ -224,9 +224,7 @@ function MapArea({ houses, selId, onSel }: { houses: House[]; selId: number | nu
   return (
     <div className="relative flex-1 min-w-0 overflow-hidden" style={{ background: "#D9D3C5" }}>
       {/* google maps integration here */}
-      
-        <img alt="shit didnt load" src={fullLink}></img>
-      
+        <img alt="shit didnt load" src={fullLink} className="w-full h-full object-cover"></img>
       {/* Label */}
       <div className="absolute bottom-4 left-4 bg-white/80 backdrop-blur-sm rounded-lg px-3 py-1.5 text-xs text-stone-500 font-medium shadow-sm">
         Berkeley · Oakland, CA
