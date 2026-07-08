@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useState } from "react";
 import {
   MapPin, Search, Star, Heart, Bot, Send, Home,
   User, Bed, Bath, Maximize2, ChevronRight, ArrowLeft,
@@ -299,7 +299,7 @@ function HouseCard({ house, sel, onSel, fav, onFav }: { house: House; sel: boole
 }
 
 // ─── AI Chat ──────────────────────────────────────────────────────────────────
-function AIChat({ msgs, setMsgs }: { msgs: { from: "bot" | "me"; text: string }[]; setMsgs: Dispatch<SetStateAction<{ from: "bot" | "me"; text: string }[]>> }) {
+function AIChat({ msgs, setMsgs }: { msgs: { from: "bot" | "me"; text: string }[]; setMsgs: React.Dispatch<React.SetStateAction<{ from: "bot" | "me"; text: string }[]>> }) {
   const [inp, setInp] = useState("");
   const suggestions = ["Find me a 2BR under $2,500", "Best options for a grad student?", "Which places allow pets?", "Tell me about the Victorian house"];
 
@@ -549,7 +549,7 @@ function PeoplePanel({ house, onChat, onBack }: { house: House; onChat: (u: User
 }
 
 // ─── Inbox View ───────────────────────────────────────────────────────────────
-function InboxView({ activeConv, setActiveConv, convos, setConvos }: { activeConv: UserProfile | null; setActiveConv: (u: UserProfile | null) => void; convos: Convos; setConvos: Dispatch<SetStateAction<Convos>> }) {
+function InboxView({ activeConv, setActiveConv, convos, setConvos }: { activeConv: UserProfile | null; setActiveConv: (u: UserProfile | null) => void; convos: Convos; setConvos: React.Dispatch<React.SetStateAction<Convos>> }) {
   const [inp, setInp] = useState("");
   const list = USERS.slice(0, 4).map((u, i) => {
     const msgs = convos[u.id] ?? [];
