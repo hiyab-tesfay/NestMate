@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import {
   MapPin, Search, Star, Heart, Bot, Send, Home,
   User, Bed, Bath, Maximize2, ChevronRight, ArrowLeft,
@@ -6,6 +6,7 @@ import {
   ChevronLeft, Mail, Plus, Sparkles, Filter,
   Building2, Shield, X,
 } from "lucide-react";
+import { fetchAIReply, type ChatMsg } from "../lib/aiChat";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type View = "home" | "inbox" | "profile" | "survey";
@@ -27,6 +28,8 @@ interface UserProfile {
 }
 type Msg = { from: "me" | "them"; text: string; time: string };
 type Convos = Record<number, Msg[]>;
+type AIChatMessage = { from: "me" | "bot"; text: string };
+type AIChatProps = { msgs: AIChatMessage[]; setMsgs: Dispatch<SetStateAction<AIChatMessage[]>>; houses: House[] };
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const HOUSES: House[] = [
@@ -138,24 +141,7 @@ const INIT_AI: { from: "bot" | "me"; text: string }[] = [
   { from: "bot", text: "Hey! I'm NestBot, your AI housing assistant. Based on your profile I'll find you the perfect place. What matters most to you in a home?" },
 ];
 
-const AI_REPLIES: Record<string, string> = {
-  "2br": "I found 2 strong 2BR options: the Bright Corner on Telegraph ($2,850/mo, ★4.7 — great landlord) and the 3BR on Adeline split three ways at ~$1,133/person. Want me to compare them?",
-  "grad": "For grad students I'd recommend the Furnished Studio on Durant ($1,750 all-in — utilities + WiFi included) or the 2BR on Telegraph to split with a housemate. Both are close to campus with highly-rated landlords.",
-  "pet": "3 pet-friendly listings in the area: the 2BR on Telegraph, the 4BR Victorian on Haste (has a backyard — great for dogs!), and the 3BR in Oakland. The Victorian is the most popular.",
-  "victorian": "The Victorian on Haste St is stunning — 4BD, 2BA, 1,840 sqft, rated 4.9/5 with 31 reviews. Split 4 ways it's ~$1,300/room. 17 people are interested so I'd move fast.",
-  "cheap": "Most affordable: the Furnished Studio at $1,750/mo (all utilities included — best value) or the Sunny 1BR in Rockridge at $2,100/mo. The studio is available now if you need to move quickly.",
-  "default": "Based on what's available nearby, I'd start with the Bright Corner 2BR — strong reviews, a responsive landlord, and 11 people interested so you could find a roommate easily. Want to see it?",
-};
 
-function getAIReply(input: string): string {
-  const l = input.toLowerCase();
-  if (l.includes("2br") || l.includes("2 bed") || l.includes("2500")) return AI_REPLIES["2br"];
-  if (l.includes("grad") || l.includes("student") || l.includes("phd")) return AI_REPLIES["grad"];
-  if (l.includes("pet") || l.includes("dog") || l.includes("cat")) return AI_REPLIES["pet"];
-  if (l.includes("victorian") || l.includes("backyard") || l.includes("haste")) return AI_REPLIES["victorian"];
-  if (l.includes("cheap") || l.includes("afford") || l.includes("budget") || l.includes("1500") || l.includes("1,500")) return AI_REPLIES["cheap"];
-  return AI_REPLIES["default"];
-}
 
 const SURVEY_QS = [
   { id: "status", q: "Which best describes you?", opts: ["Undergraduate Student", "Graduate Student", "Working Professional", "Looking to Sublease"] },
@@ -299,15 +285,32 @@ function HouseCard({ house, sel, onSel, fav, onFav }: { house: House; sel: boole
 }
 
 // ─── AI Chat ──────────────────────────────────────────────────────────────────
-function AIChat({ msgs, setMsgs }: { msgs: { from: "bot" | "me"; text: string }[]; setMsgs: React.Dispatch<React.SetStateAction<{ from: "bot" | "me"; text: string }[]>> }) {
+function AIChat({ msgs, setMsgs, houses }: AIChatProps) {
   const [inp, setInp] = useState("");
   const suggestions = ["Find me a 2BR under $2,500", "Best options for a grad student?", "Which places allow pets?", "Tell me about the Victorian house"];
+  const [loading, setLoading] = useState(false);
 
-  const send = (text: string) => {
-    if (!text.trim()) return;
-    setMsgs(p => [...p, { from: "me", text }]);
+  const send = async (text: string) => {
+    const value = text.trim();
+    if (!value || loading) return;
+
+    setMsgs(prev => [...prev, { from: "me", text: value }]);
     setInp("");
-    setTimeout(() => setMsgs(p => [...p, { from: "bot", text: getAIReply(text) }]), 700);
+    setLoading(true);
+
+    try {
+      const history: ChatMsg[] = msgs.map(message => ({
+        role: message.from === "me" ? "user" : "assistant",
+        content: message.text,
+      }));
+      const reply = await fetchAIReply(value, history, houses);
+      setMsgs(prev => [...prev, { from: "bot", text: reply }]);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "Unknown error";
+      setMsgs(prev => [...prev, { from: "bot", text: `The AI service is unavailable right now: ${detail}` }]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -327,7 +330,7 @@ function AIChat({ msgs, setMsgs }: { msgs: { from: "bot" | "me"; text: string }[
       </div>
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {msgs.map((m, i) => (
-          <div key={i} className={`flex gap-2 ${m.from === "me" ? "justify-end" : "justify-start"}`}>
+          <div key={`${m.from}-${i}`} className={`flex gap-2 ${m.from === "me" ? "justify-end" : "justify-start"}`}>
             {m.from === "bot" && (
               <div className="w-7 h-7 rounded-xl bg-orange-100 flex items-center justify-center flex-shrink-0 mt-0.5">
                 <Bot size={13} className="text-orange-600" />
@@ -341,7 +344,7 @@ function AIChat({ msgs, setMsgs }: { msgs: { from: "bot" | "me"; text: string }[
         {msgs.length === 1 && (
           <div className="space-y-2 pt-1">
             {suggestions.map(s => (
-              <button key={s} onClick={() => send(s)} className="w-full text-left text-xs px-3.5 py-2.5 rounded-xl border border-stone-200 text-stone-600 hover:bg-orange-50 hover:border-orange-200 transition-colors">
+              <button key={s} onClick={() => void send(s)} className="w-full text-left text-xs px-3.5 py-2.5 rounded-xl border border-stone-200 text-stone-600 hover:bg-orange-50 hover:border-orange-200 transition-colors">
                 {s}
               </button>
             ))}
@@ -349,8 +352,8 @@ function AIChat({ msgs, setMsgs }: { msgs: { from: "bot" | "me"; text: string }[
         )}
       </div>
       <div className="p-4 border-t border-stone-100 flex-shrink-0 flex gap-2">
-        <input value={inp} onChange={e => setInp(e.target.value)} onKeyDown={e => e.key === "Enter" && send(inp)} placeholder="Ask about housing..." className="flex-1 text-sm bg-stone-100 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-orange-300 transition-shadow" />
-        <button onClick={() => send(inp)} disabled={!inp.trim()} className="w-10 h-10 rounded-xl bg-[#E55A1C] text-white flex items-center justify-center hover:bg-orange-700 disabled:opacity-40 transition-colors flex-shrink-0">
+        <input value={inp} onChange={e => setInp(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); void send(inp); } }} placeholder="Ask about housing..." className="flex-1 text-sm bg-stone-100 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-orange-300 transition-shadow" />
+        <button onClick={() => void send(inp)} disabled={!inp.trim() || loading} className="w-10 h-10 rounded-xl bg-[#E55A1C] text-white flex items-center justify-center hover:bg-orange-700 disabled:opacity-40 transition-colors flex-shrink-0">
           <Send size={14} />
         </button>
       </div>
@@ -549,21 +552,30 @@ function PeoplePanel({ house, onChat, onBack }: { house: House; onChat: (u: User
 }
 
 // ─── Inbox View ───────────────────────────────────────────────────────────────
-function InboxView({ activeConv, setActiveConv, convos, setConvos }: { activeConv: UserProfile | null; setActiveConv: (u: UserProfile | null) => void; convos: Convos; setConvos: React.Dispatch<React.SetStateAction<Convos>> }) {
+function InboxView({ activeConv, setActiveConv, convos, setConvos }: { activeConv: UserProfile | null; setActiveConv: (u: UserProfile | null) => void; convos: Convos; setConvos: Dispatch<SetStateAction<Convos>> }) {
   const [inp, setInp] = useState("");
+  const [loading, setLoading] = useState(false);
   const list = USERS.slice(0, 4).map((u, i) => {
     const msgs = convos[u.id] ?? [];
     const last = msgs[msgs.length - 1];
     return { u, lastText: last?.text ?? "Start a conversation", time: last?.time ?? "", unread: i === 0 ? 2 : 0 };
   });
 
-  const send = () => {
-    if (!inp.trim() || !activeConv) return;
-    const text = inp.trim();
-    setConvos(p => ({ ...p, [activeConv.id]: [...(p[activeConv.id] ?? []), { from: "me", text, time: "Now" }] }));
+  const send = async (text: string) => {
+    const value = text.trim();
+    if (!value || loading || !activeConv) return;
+
+    const newMsg: Msg = { from: "me", text: value, time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) };
+    setConvos(prev => ({ ...prev, [activeConv.id]: [...(prev[activeConv.id] ?? []), newMsg] }));
     setInp("");
-    const replies = ["That sounds great! When are you free?", "I was thinking the same thing!", "Absolutely, let's coordinate."];
-    setTimeout(() => setConvos(p => ({ ...p, [activeConv.id]: [...(p[activeConv.id] ?? []), { from: "them", text: replies[Math.floor(Math.random() * replies.length)], time: "Now" }] })), 1200);
+    setLoading(true);
+
+    try {
+      await new Promise(resolve => window.setTimeout(resolve, 350));
+      setConvos(prev => ({ ...prev, [activeConv.id]: [...(prev[activeConv.id] ?? []), { from: "them", text: "Sounds good! I’ll get back to you soon.", time: "Just now" }] }));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -620,8 +632,8 @@ function InboxView({ activeConv, setActiveConv, convos, setConvos }: { activeCon
             )}
           </div>
           <div className="p-4 border-t border-stone-100 flex gap-2 shrink-0">
-            <input value={inp} onChange={e => setInp(e.target.value)} onKeyDown={e => e.key === "Enter" && send()} placeholder={`Message ${activeConv.name.split(" ")[0]}...`} className="flex-1 text-sm bg-stone-100 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-orange-300 transition-shadow" />
-            <button onClick={send} disabled={!inp.trim()} className="w-10 h-10 rounded-xl bg-[#E55A1C] text-white flex items-center justify-center hover:bg-orange-700 disabled:opacity-40 transition-colors shrink-0"><Send size={14} /></button>
+            <input value={inp} onChange={e => setInp(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); void send(inp); } }} placeholder={`Message ${activeConv.name.split(" ")[0]}...`} className="flex-1 text-sm bg-stone-100 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-orange-300 transition-shadow" />
+            <button onClick={() => void send(inp)} disabled={!inp.trim() || loading} className="w-10 h-10 rounded-xl bg-[#E55A1C] text-white flex items-center justify-center hover:bg-orange-700 disabled:opacity-40 transition-colors shrink-0"><Send size={14} /></button>
           </div>
         </div>
       ) : (
@@ -716,7 +728,7 @@ function ProfileView({ answers, done, onSurvey, favs, houses }: { answers: Recor
             <div className="mt-5 pt-5 border-t border-stone-100 grid grid-cols-2 gap-3">
               {Object.entries(answers).map(([k, v]) => (
                 <div key={k} className="bg-stone-50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest capitalize">{k}</p>
+                  <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">{k}</p>
                   <p className="text-sm font-medium text-stone-800 mt-0.5 leading-tight">{v}</p>
                 </div>
               ))}
@@ -901,7 +913,7 @@ export default function App() {
               </div>
               {/* Panel */}
               <div className="flex-1 overflow-hidden">
-                {rightTab === "chat" && <AIChat msgs={aiMsgs} setMsgs={setAiMsgs} />}
+                {rightTab === "chat" && <AIChat msgs={aiMsgs} setMsgs={setAiMsgs} houses={HOUSES} />}
                 {rightTab === "detail" && selHouse && <HouseDetail house={selHouse} fav={favs.has(selHouse.id)} onFav={toggleFav} onPeople={() => setRightTab("people")} interested={interestedHouses.has(selHouse.id)} onInterest={toggleInterest} />}
                 {rightTab === "people" && selHouse && <PeoplePanel house={selHouse} onChat={openDm} onBack={() => setRightTab("detail")} />}
               </div>
