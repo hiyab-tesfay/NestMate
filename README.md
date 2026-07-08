@@ -5,7 +5,18 @@
 
   ## Running the code
 
+  Install Node.js first if `node` or `npm` are not recognized in your terminal:
+  https://nodejs.org/
+
   Run `npm i` to install the dependencies.
 
   Run `npm run dev` to start the development server.
+
+  ## Recommended VS Code extensions
+
+  VS Code should suggest these automatically from `.vscode/extensions.json`:
+
+  - ESLint
+  - Prettier
+  - Tailwind CSS IntelliSense
   
