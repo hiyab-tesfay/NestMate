@@ -210,6 +210,8 @@ function Stars({ n, sm }: { n: number; sm?: boolean }) {
   );
 }
 
+var mapsAPILink
+const key = process.env.MAPS_API;
 
 //TODO: add google maps integration here add housing datapoints with those pindrops
 //trash roadgrid parks and building blocks
@@ -219,7 +221,8 @@ function MapArea({ houses, selId, onSel }: { houses: House[]; selId: number | nu
   return (
     <div className="relative flex-1 min-w-0 overflow-hidden" style={{ background: "#D9D3C5" }}>
       {/* google maps integration here */}
-      <img alt="shit didnt load" src={`https://maps.googleapis.com/maps/api/staticmap?center=Berkeley,CA&zoom=14&size=600x600&key=AIzaSyDSelkDW16hz5V3keD8qnO8ebw2NAAJD2E`}></img>
+      
+      <img alt="shit didnt load" src={`https://maps.googleapis.com/maps/api/staticmap?center=Berkeley,CA&zoom=14&size=600x600&key=${process.env.MAPS_API}`}></img>
       
       {/* Label */}
       <div className="absolute bottom-4 left-4 bg-white/80 backdrop-blur-sm rounded-lg px-3 py-1.5 text-xs text-stone-500 font-medium shadow-sm">
