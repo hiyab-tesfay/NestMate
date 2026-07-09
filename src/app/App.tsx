@@ -196,14 +196,26 @@ function Avi({ ini, size = "md", idx = 0 }: { ini: string; size?: "sm" | "md" | 
   );
 }
 
-function Stars({ n, sm }: { n: number; sm?: boolean }) {
+function Stars({ n, sm }: { n: number | string; sm?: boolean }) {
   const s = sm ? 10 : 12;
+  const rating = Number(n);
+
   return (
     <span className="flex items-center gap-0.5">
       {[1, 2, 3, 4, 5].map(i => (
-        <Star key={i} size={s} className={i <= Math.round(n) ? "fill-amber-400 text-amber-400" : "fill-stone-200 text-stone-200"} />
+        <Star
+          key={i}
+          size={s}
+          className={
+            i <= Math.round(rating)
+              ? "fill-amber-400 text-amber-400"
+              : "fill-stone-200 text-stone-200"
+          }
+        />
       ))}
-      <span className={`${sm ? "text-[10px]" : "text-xs"} text-stone-500 ml-0.5`}>{n.toFixed(1)}</span>
+      <span className={`${sm ? "text-[10px]" : "text-xs"} text-stone-500 ml-0.5`}>
+        {rating.toFixed(1)}
+      </span>
     </span>
   );
 }
@@ -792,7 +804,9 @@ export default function App() {
     addHouse,
   } = useHouses();
 
-  const filtered = HOUSES.filter(h =>
+  console.log("Database houses:", houses);
+
+  const filtered = houses.filter((h: any) =>
     h.title.toLowerCase().includes(query.toLowerCase()) ||
     h.address.toLowerCase().includes(query.toLowerCase())
   );
