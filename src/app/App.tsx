@@ -28,6 +28,7 @@ interface UserProfile {
 type Msg = { from: "me" | "them"; text: string; time: string };
 type Convos = Record<number, Msg[]>;
 
+// shove into sqllite stuff
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const HOUSES: House[] = [
   {
@@ -206,31 +207,24 @@ function Stars({ n, sm }: { n: number; sm?: boolean }) {
   );
 }
 
+//https://developers.google.com/maps/documentation/maps-static/start
+var mapsLink =`https://maps.googleapis.com/maps/api/staticmap?center=Berkeley,CA&zoom=13`;
+var windowrect = '&size=1280x720&maptype=roadmap&format=png&visual_refresh=true';
+const key = '&key=' + import.meta.env.VITE_MAPS_API;
+var fullLink = mapsLink + windowrect + key;
+
+console.log("maps link: " + fullLink);
+console.log("maps key: " + import.meta.env.VITE_MAPS_API);
 
 //TODO: add google maps integration here add housing datapoints with those pindrops
+//trash roadgrid parks and building blocks
 //ask claude for a react export or something where we can just plug in maps api key then add pindrops onto it off that
 // ─── Map Area ─────────────────────────────────────────────────────────────────
 function MapArea({ houses, selId, onSel }: { houses: House[]; selId: number | null; onSel: (h: House) => void }) {
   return (
     <div className="relative flex-1 min-w-0 overflow-hidden" style={{ background: "#D9D3C5" }}>
-      {/* Road grid */}
-      <div className="absolute inset-0 pointer-events-none" style={{
-        backgroundImage: [
-          "linear-gradient(rgba(255,255,255,0.6) 3px, transparent 3px)",
-          "linear-gradient(90deg, rgba(255,255,255,0.6) 3px, transparent 3px)",
-          "linear-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)",
-          "linear-gradient(90deg, rgba(255,255,255,0.22) 1px, transparent 1px)",
-        ].join(","),
-        backgroundSize: "128px 128px, 128px 128px, 32px 32px, 32px 32px",
-      }} />
-      {/* Parks */}
-      <div className="absolute rounded-2xl" style={{ left: "7%", top: "9%", width: "13%", height: "17%", background: "rgba(110,175,90,0.42)" }} />
-      <div className="absolute rounded-xl" style={{ left: "63%", top: "62%", width: "8%", height: "10%", background: "rgba(110,175,90,0.36)" }} />
-      <div className="absolute rounded-lg" style={{ left: "46%", top: "14%", width: "5%", height: "7%", background: "rgba(110,175,90,0.3)" }} />
-      {/* Building blocks */}
-      {[{ l: "18%", t: "31%", w: "7%", h: "9%" }, { l: "51%", t: "29%", w: "6%", h: "8%" }, { l: "73%", t: "20%", w: "5%", h: "7%" }, { l: "31%", t: "72%", w: "8%", h: "7%" }].map((b, i) => (
-        <div key={i} className="absolute rounded opacity-20" style={{ left: b.l, top: b.t, width: b.w, height: b.h, background: "#7A6E5E" }} />
-      ))}
+      {/* google maps integration here */}
+        <img alt="shit didnt load" src={fullLink} className="w-full h-full object-cover"></img>
       {/* Label */}
       <div className="absolute bottom-4 left-4 bg-white/80 backdrop-blur-sm rounded-lg px-3 py-1.5 text-xs text-stone-500 font-medium shadow-sm">
         Berkeley · Oakland, CA
@@ -243,6 +237,7 @@ function MapArea({ houses, selId, onSel }: { houses: House[]; selId: number | nu
           </div>
         ))}
       </div>
+      {/* only need to remember this part that iterates through housing to create buttons */}
       {/* Pins */}
       {houses.map(house => {
         const sel = house.id === selId;
@@ -806,6 +801,7 @@ export default function App() {
   const toggleFav = (id: number) => setFavs(p => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const toggleInterest = (id: number) => setInterestedHouses(p => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
+  //gets called when pin on map selected and sets the selected house and right tab to detail
   const pickHouse = (h: House) => { setSelHouse(h); setRightTab("detail"); };
 
   const openDm = (u: UserProfile) => { setActiveConv(u); setView("inbox"); };
@@ -879,7 +875,8 @@ export default function App() {
                 ))}
               </div>
             </div>
-
+            
+            {/* structure of main app where map is */}
             {/* Center: Map */}
             <MapArea houses={filtered} selId={selHouse?.id ?? null} onSel={pickHouse} />
 
