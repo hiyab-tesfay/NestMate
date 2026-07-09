@@ -1,7 +1,10 @@
 import { useState } from "react";
-import { createHouse } from "../../services/houseService";
 
-export default function CreateListingForm() {
+type Props = {
+  addHouse: (house: any) => Promise<void>;
+};
+
+export default function CreateListingForm({ addHouse }: Props) {
   const [address, setAddress] = useState("");
   const [price, setPrice] = useState("");
   const [beds, setBeds] = useState("");
@@ -13,17 +16,18 @@ export default function CreateListingForm() {
     try {
       setLoading(true);
       setMessage("");
-  
-      await createHouse({
+
+      await addHouse({
         title: "New Listing",
         address,
-        price: Number(price),
+        price: Number(price.replace("$", "").replace(",", "")),
         beds: Number(beds),
         baths: 1,
         sqft: 800,
         property_type: "Apartment",
         available_date: available,
-        image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600",
+        image:
+          "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600",
         description: "Listing created from NestMate",
         landlord_name: "NestMate User",
         landlord_rating: 5.0,
@@ -31,8 +35,14 @@ export default function CreateListingForm() {
         review_count: 0,
         interested_count: 0,
       });
-  
+
       setMessage("✅ Listing published successfully!");
+
+      // Clear the form after a successful submission
+      setAddress("");
+      setPrice("");
+      setBeds("");
+      setAvailable("");
     } catch (err) {
       console.error(err);
       setMessage("❌ Failed to publish listing.");
@@ -86,24 +96,24 @@ export default function CreateListingForm() {
         <input
           value={available}
           onChange={(e) => setAvailable(e.target.value)}
-          placeholder="Aug 1, 2026"
+          placeholder="2026-08-01"
           className="w-full text-sm bg-stone-100 rounded-xl px-3.5 py-2.5 outline-none"
         />
       </div>
 
-    <button
+      <button
         onClick={handleSubmit}
         disabled={loading}
         className="w-full py-2.5 bg-[#E55A1C] text-white rounded-xl disabled:opacity-50"
-        >
+      >
         {loading ? "Publishing..." : "Publish Listing"}
-    </button>
+      </button>
 
-    {message && (
+      {message && (
         <p className="text-sm text-center mt-2">
-            {message}
+          {message}
         </p>
-    )}
+      )}
     </div>
   );
 }

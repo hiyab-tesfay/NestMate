@@ -265,11 +265,15 @@ function MapArea({ houses, selId, onSel }: { houses: House[]; selId: number | nu
             key={house.id}
             onClick={() => onSel(house)}
             className="absolute group"
-            style={{ left: `${house.pinX}%`, top: `${house.pinY}%`, transform: "translate(-50%, -100%)" }}
+            style={{
+              left: `${house.pinX ?? (20 + (house.id * 17) % 60)}%`,
+              top: `${house.pinY ?? (25 + (house.id * 13) % 50)}%`,
+              transform: "translate(-50%, -100%)",
+            }}
           >
             <div className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold shadow-lg transition-all duration-150 whitespace-nowrap ${sel ? "bg-[#E55A1C] text-white scale-110 shadow-orange-300/60" : "bg-white text-stone-900 hover:scale-105 hover:shadow-xl hover:bg-orange-50"}`}>
               <MapPin size={9} className={sel ? "text-white" : "text-[#E55A1C]"} />
-              ${house.price.toLocaleString()}
+              ${Number(house.price).toLocaleString()}
             </div>
             <div className="flex justify-center mt-0.5">
               <div className={`w-1.5 h-1.5 rounded-full ${sel ? "bg-[#E55A1C]" : "bg-stone-400"}`} />
@@ -776,7 +780,7 @@ function ProfileView({ answers, done, onSurvey, favs, houses }: { answers: Recor
             </button>
           </div>
           <p className="text-xs text-stone-400">Have a room or unit to sublease? Reach thousands of students and young professionals.</p>
-          {showForm && <CreateListingForm />}
+          {showForm && <CreateListingForm addHouse={addHouse} />}
         </div>
       </div>
     </div>
