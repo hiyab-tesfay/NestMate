@@ -213,9 +213,6 @@ var windowrect = '&size=1280x720&maptype=roadmap&format=png&visual_refresh=true'
 const key = '&key=' + import.meta.env.VITE_MAPS_API;
 var fullLink = mapsLink + windowrect + key;
 
-console.log("maps link: " + fullLink);
-console.log("maps key: " + import.meta.env.VITE_MAPS_API);
-
 //TODO: add google maps integration here add housing datapoints with those pindrops
 //trash roadgrid parks and building blocks
 //ask claude for a react export or something where we can just plug in maps api key then add pindrops onto it off that
@@ -224,7 +221,7 @@ function MapArea({ houses, selId, onSel }: { houses: House[]; selId: number | nu
   return (
     <div className="relative flex-1 min-w-0 overflow-hidden" style={{ background: "#D9D3C5" }}>
       {/* google maps integration here */}
-        <img alt="shit didnt load" src={fullLink} className="w-full h-full object-cover"></img>
+        <img alt="berkeley static" src={fullLink} className="w-full h-full object-cover"></img>
       {/* Label */}
       <div className="absolute bottom-4 left-4 bg-white/80 backdrop-blur-sm rounded-lg px-3 py-1.5 text-xs text-stone-500 font-medium shadow-sm">
         Berkeley · Oakland, CA
