@@ -6,6 +6,8 @@ const houseRoutes = require("./routes/houses");
 
 dotenv.config();
 
+//during class send eachother the API keys
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
