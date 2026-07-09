@@ -1,10 +1,45 @@
 import { useState } from "react";
+import { createHouse } from "../../services/houseService";
 
 export default function CreateListingForm() {
   const [address, setAddress] = useState("");
   const [price, setPrice] = useState("");
   const [beds, setBeds] = useState("");
   const [available, setAvailable] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function handleSubmit() {
+    try {
+      setLoading(true);
+      setMessage("");
+  
+      await createHouse({
+        title: "New Listing",
+        address,
+        price: Number(price),
+        beds: Number(beds),
+        baths: 1,
+        sqft: 800,
+        property_type: "Apartment",
+        available_date: available,
+        image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600",
+        description: "Listing created from NestMate",
+        landlord_name: "NestMate User",
+        landlord_rating: 5.0,
+        rating: 5.0,
+        review_count: 0,
+        interested_count: 0,
+      });
+  
+      setMessage("✅ Listing published successfully!");
+    } catch (err) {
+      console.error(err);
+      setMessage("❌ Failed to publish listing.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="mt-4 pt-4 border-t border-stone-100 space-y-3">
@@ -56,11 +91,19 @@ export default function CreateListingForm() {
         />
       </div>
 
-      <button
-        className="w-full py-2.5 bg-[#E55A1C] text-white rounded-xl"
-      >
-        Publish Listing
-      </button>
+    <button
+        onClick={handleSubmit}
+        disabled={loading}
+        className="w-full py-2.5 bg-[#E55A1C] text-white rounded-xl disabled:opacity-50"
+        >
+        {loading ? "Publishing..." : "Publish Listing"}
+    </button>
+
+    {message && (
+        <p className="text-sm text-center mt-2">
+            {message}
+        </p>
+    )}
     </div>
   );
 }
