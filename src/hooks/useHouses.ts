@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getHouses, createHouse } from "../services/houseService";
 
 export function useHouses() {
-  const [houses, setHouses] = useState([]);
+  const [houses, setHouses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
