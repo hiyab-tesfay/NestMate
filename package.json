@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "test": "node --test src/lib/*.test.js",
+    "audit:dependencies": "npm audit --audit-level=low && npm --prefix server audit --audit-level=low",
     "dev": "concurrently \"vite\" \"node server/index.js\"",
     "dev:web": "vite",
     "dev:api": "node server/index.js"
@@ -61,7 +63,7 @@
     "react-popper": "2.3.0",
     "react-resizable-panels": "2.1.7",
     "react-responsive-masonry": "2.7.1",
-    "react-router": "7.13.0",
+    "react-router": "7.18.7",
     "react-slick": "0.31.0",
     "recharts": "2.15.2",
     "sonner": "2.0.3",
@@ -70,12 +72,12 @@
     "vaul": "1.1.2"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "4.1.12",
+    "@tailwindcss/vite": "4.3.5",
     "@types/node": "^26.1.1",
     "@vitejs/plugin-react": "4.7.0",
     "concurrently": "^10.0.3",
-    "tailwindcss": "4.1.12",
-    "vite": "6.3.5"
+    "tailwindcss": "4.3.5",
+    "vite": "6.4.6"
   },
   "peerDependencies": {
     "react": "^18.3.1",
@@ -91,7 +93,7 @@
   },
   "pnpm": {
     "overrides": {
-      "vite": "6.3.5"
+      "vite": "6.4.6"
     }
   }
 }

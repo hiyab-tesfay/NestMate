@@ -1,5 +1,6 @@
 require('dotenv').config();
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const pool = require('./db');
 const { authRoutes, optionalUser, requireUser, enforceOrigin } = require('./routes/auth');
 const houses = require('./routes/houses');
@@ -7,6 +8,14 @@ const messages = require('./routes/messages');
 
 const app = express();
 app.disable('x-powered-by');
+// Bound requests before JSON parsing, session queries, or marketplace handlers.
+app.use('/api', rateLimit({
+  windowMs: 60_000,
+  limit: 120,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Try again later.' },
+}));
 app.use(express.json({ limit: '32kb' }));
 app.use(enforceOrigin);
 app.use(optionalUser);

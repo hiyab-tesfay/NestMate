@@ -89,3 +89,27 @@ test('authorization, rate limiting, and AI retrieval', async () => {
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test('API rate limits block session database work after the request budget is used', async () => {
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const url = `http://127.0.0.1:${server.address().port}/api/houses`;
+  try {
+    let response;
+    // The earlier test uses the same client IP and may have spent some budget.
+    for (let i = 0; i <= 120; i++) {
+      response = await nativeFetch(url, { headers: { Cookie: `nestmate_session=${aliceToken}` } });
+      if (response.status === 429) break;
+      assert.equal(response.status, 200);
+    }
+    assert.equal(response.status, 429);
+    assert.ok(Number(response.headers.get('retry-after')) > 0);
+    assert.ok(response.headers.has('ratelimit'));
+    const queryCount = queries.length;
+    const denied = await nativeFetch(url, { headers: { Cookie: `nestmate_session=${aliceToken}` } });
+    assert.equal(denied.status, 429);
+    assert.equal(queries.length, queryCount, 'denied requests must not query sessions or listings');
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});

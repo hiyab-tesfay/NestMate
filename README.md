@@ -23,7 +23,7 @@ The map and assistant need their own API keys. The marketplace APIs, reviews, an
 
 ## Verification
 
-Run `npm test` in `server` for the API authorization checks. Run `npm run build` in the root for a production frontend build. Run `npm audit --omit=dev` in `server` to check the locked runtime dependencies.
+Run `npm test` in the root for rent input checks and in `server` for API authorization and rate-limit checks. Run `npm run build` in the root for a production frontend build. Run `npm run audit:dependencies` to audit both npm projects, including development dependencies. See [SECURITY.md](SECURITY.md) for GitHub scanning and scan limitations, and the [December 16, 2026 report](docs/security-scan-2026-12-16.md) for findings and fixes.
 
 ## OWASP Top 10:2025 self-audit (November 11, 2026)
 
@@ -33,7 +33,7 @@ This is a code and dependency review with focused API tests, not a penetration t
 | --- | --- | --- |
 | A01 Broken Access Control | Listing write queries now include the session owner; private listing reads, review creation, message threads, and chat retrieval enforce user scope in SQL. API tests cover guessed listing IDs. | No deployment level access review. |
 | A02 Security Misconfiguration | Removed permissive CORS, disabled `X-Powered-By`, limited JSON body size, checked mutation Origin. | Needs production HTTPS, headers such as CSP, and a production `APP_ORIGIN`. |
-| A03 Software Supply Chain Failures | Removed unused `nodemon`, updated the server lockfile, and reran `npm audit --omit=dev` with zero reported vulnerabilities. | No continuous dependency scanning or build provenance. |
+| A03 Software Supply Chain Failures | Removed unused `nodemon` and updated the server lockfile. December 16 follow-up: fixed 14 vulnerable frontend packages; both full npm audits report zero. Added recurring audit CI and Dependabot configuration; verified CodeQL default setup. | Two additional Snyk advisories have no listed fix; no build provenance. |
 | A04 Cryptographic Failures | Added salted scrypt password hashes, random session tokens, database token hashes, and secure cookies in production. | TLS and secret management depend on deployment. |
 | A05 Injection | Used parameterized SQL, React text rendering, bounded request strings, and separated untrusted listing text from AI system instructions. | The model can still produce inaccurate or manipulated prose; its output is never used for authorization. |
 | A06 Insecure Design | Defined public versus private listing visibility and database ownership checks. | No anti-spam controls for messages or listing publication. |

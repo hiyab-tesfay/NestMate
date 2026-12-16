@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseMonthlyRent } from "../../lib/listingPrice.js";
 
 type Props = {
   addHouse: (house: any) => Promise<void>;
@@ -19,9 +20,13 @@ export default function CreateListingForm({ addHouse }: Props) {
 
   async function handleSubmit() {
     try {
+      const monthlyRent = parseMonthlyRent(price);
       if (!title.trim() || !address.trim() || !latitude.trim() || !longitude.trim() ||
           !Number.isFinite(Number(latitude)) || !Number.isFinite(Number(longitude))) {
         setMessage("Enter a title, address, latitude, and longitude."); return;
+      }
+      if (monthlyRent === null) {
+        setMessage("Enter a positive monthly rent in whole dollars, such as $1,800."); return;
       }
       setLoading(true);
       setMessage("");
@@ -31,7 +36,7 @@ export default function CreateListingForm({ addHouse }: Props) {
         address,
         latitude: Number(latitude),
         longitude: Number(longitude),
-        price: Number(price.replace("$", "").replace(",", "")),
+        price: monthlyRent,
         beds: Number(beds),
         baths: 1,
         property_type: "Apartment",
